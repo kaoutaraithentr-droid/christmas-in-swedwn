@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas in Sweden | Class Quest</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
+:root{--green:#155b43;--dark:#103c30;--red:#b83242;--gold:#e5bd68;--cream:#fff9ed;--ink:#20352e}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(140deg,#e9f1e9,#fff8e9);color:var(--ink);font-family:'DM Sans',sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fffaf0ed;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8dfca}
+.logo{font-weight:900;color:var(--green);letter-spacing:1px}.logo span{color:var(--red)}
+.clock{background:var(--green);color:white;padding:10px 16px;border-radius:30px;font-weight:800}
+main{max-width:1100px;margin:auto;padding:25px 18px 50px}
+.hero{background:linear-gradient(130deg,#155b43,#0d4032);color:white;text-align:center;padding:35px 20px;border-radius:25px;box-shadow:0 12px 30px #163c3020}
+.eyebrow{color:#f3d58c;letter-spacing:3px;font-size:12px;font-weight:800;margin-top:8px}
+h1{font:800 clamp(34px,6vw,58px) 'Playfair Display',serif;margin:15px 0}
+.hero p{max-width:650px;margin:auto;color:#e3eee7;line-height:1.7}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.pill{background:#ffffff20;border:1px solid #ffffff44;padding:8px 13px;border-radius:25px;font-size:13px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.panel{background:#fffdf7;border:1px solid #eee5d3;border-radius:20px;padding:20px;box-shadow:0 8px 25px #2345330c}
+h2{font:700 25px 'Playfair Display',serif;margin:0 0 7px}
+.sub{font-size:13px;color:#718078;line-height:1.6;margin:0 0 14px}
+.wheel-wrap{width:min(100%,350px);margin:18px auto 10px;position:relative}
+canvas{display:block;width:100%;height:auto}
+.pointer{position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:27px solid var(--red);z-index:2;filter:drop-shadow(0 2px 2px #3335)}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:700 14px 'DM Sans',sans-serif;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;transition:.15s}
+button:focus-visible,input:focus-visible{outline:3px solid #d5a744;outline-offset:3px}
+button:active{transform:scale(.98)}button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.music-panel{margin-top:18px}
+.music-info{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.music-info .sub{margin-bottom:0}
+.music-volume{display:flex;align-items:center;gap:12px;margin-top:14px;color:#52675d;font-size:13px;font-weight:700}
+.music-volume input{flex:1;accent-color:var(--green);min-width:80px}
+.music-credit{font-size:11px;color:#829087;margin:10px 0 0;line-height:1.5}
+.question-count{font-size:12px;font-weight:800;color:#718078;letter-spacing:.5px}
+.game-area{transition:opacity .18s ease;margin-top:17px;min-height:235px}
+.primary{background:var(--red);color:white}.green{background:var(--green);color:white}
+.gold{background:#f1d58e;color:#503b13}.light{background:#edf3ed;color:var(--green)}
+.selected{background:#f7f1df;padding:14px;border-radius:13px;text-align:center;margin-top:13px;font-weight:800;color:var(--green);min-height:48px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.score{background:#f1f5ee;padding:9px 10px;border-radius:10px;display:flex;justify-content:space-between;font-size:12px}
+.score b{color:var(--green)}
+.section-title{display:flex;justify-content:space-between;align-items:end;margin:27px 0 13px}
+.section-title h2{margin:0}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.game-card{background:#fffdf7;border:1px solid #eee5d3;border-radius:17px;padding:15px;text-align:left;min-height:130px;color:var(--ink)}
+.game-card .emoji{font-size:26px;display:block;margin-bottom:9px}
+.game-card strong{display:block}.game-card small{display:block;color:#718078;margin-top:6px;line-height:1.4}
+.game-card.active{outline:3px solid var(--gold);background:#fff7e3}
+.game-area h2{margin-bottom:6px}
+.question{font-size:18px;font-weight:800;line-height:1.5;margin:17px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{background:#edf3ed;color:var(--ink);border:1px solid #dfe8dd;text-align:left}
+.option.correct{background:#d9f1df;border:2px solid #31834c}
+.option.wrong{background:#f9dddd;border:2px solid #c75a5a}
+.feedback{background:#f7f1df;padding:13px;border-radius:12px;margin-top:13px;line-height:1.5;font-weight:700}
+.hidden{display:none!important}
+.timerbar{height:8px;background:#e8e8dc;border-radius:20px;overflow:hidden;margin:12px 0}
+.timerbar div{height:100%;width:100%;background:var(--gold);transition:width 1s linear}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.memory button{font-size:25px;min-height:65px;background:#e8efe7}
+.memory button.opened{background:#fff1ce}
+.memory button.matched{background:#d9f1df;border:2px solid #31834c;cursor:default}
+footer{text-align:center;color:#718078;padding:30px 10px;font-size:13px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.games{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.games,.options{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">❄ NORTH<span>STAR</span> QUEST</div>
+ <div class="clock" id="clock">09:00</div>
+</header>
+<main>
+<section class="hero">
+ <div class="eyebrow">A SWEDISH CHRISTMAS ADVENTURE</div>
+ <h1>THE CHRISTMAS<br>CLASS QUEST</h1>
+ <p>Discover the magic of Swedish Christmas! Solve clues, test your memory and challenge your classmates. Every player counts!</p>
+ <div class="pills">
+  <span class="pill">🎄 6 Mini Games</span>
+  <span class="pill">⭐ Class Challenge</span>
+  <span class="pill">⏱ 9 Minutes</span>
+ </div>
+</section>
+<section class="panel music-panel">
+ <div class="music-info">
+  <div><h2>🎶 Christmas Music</h2><p class="sub">A cheerful instrumental Christmas song. Press play to start the music.</p></div>
+  <button class="primary" id="musicToggle" type="button">▶ Play music</button>
+ </div>
+ <div class="music-volume">
+  <label for="musicVolume">Volume</label>
+  <input id="musicVolume" type="range" min="0" max="1" step="0.05" value="1">
+  <span id="volumeValue">100%</span>
+ </div>
+ <audio id="christmasMusic" loop preload="none">
+  <source src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Anonimo_-_We_Wish_You_a_Merry_Christmas.ogg" type="audio/ogg">
+ </audio>
+ <p class="music-credit">Instrumental: “We Wish You a Merry Christmas” — public-domain recording by Pracchia-78, via Wikimedia Commons.</p>
+</section>
+<div class="layout">
+ <section class="panel">
+  <h2>🎡 Spin the Wheel</h2>
+  <p class="sub">Let the wheel choose the next player. Pick one student or two different students!</p>
+  <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="600" height="600"></canvas></div>
+  <div class="actions">
+   <button class="primary" id="spin">SPIN THE WHEEL</button>
+   <button class="gold" id="spinTwo">PICK TWO</button>
+  </div>
+  <div class="selected" id="selected">Who's going to play? 🎁</div>
+ </section>
+ <section class="panel">
+  <h2>🏆 Class Scoreboard</h2>
+  <p class="sub">Earn points with correct answers. Who will be the Christmas champion?</p>
+  <div class="scores" id="scores"></div>
+  <div class="actions" style="margin-top:14px"><button class="light" id="resetScores">Reset scores</button></div>
+  <div style="background:#f7f1df;padding:13px;border-radius:12px;margin-top:18px">
+   <b>📜 How to play</b>
+   <p class="sub" style="margin:7px 0 0">1. Spin the wheel.<br>2. Play a mini game.<br>3. Earn points for correct answers.<br>4. Everyone joins the final challenge!</p>
+  </div>
+ </section>
+</div>
+<div class="section-title"><h2>Choose your challenge</h2><span class="sub">Pick a game ↓</span></div>
+<div class="games">
+ <button class="game-card active" data-game="quiz"><span class="emoji">🎅</span><strong>Quickfire Quiz</strong><small>Test your Christmas knowledge.</small></button>
+ <button class="game-card" data-game="gift"><span class="emoji">🎁</span><strong>Mystery Gift</strong><small>Guess the secret object.</small></button>
+ <button class="game-card" data-game="emoji"><span class="emoji">🕯️</span><strong>Emoji Decoder</strong><small>Decode a Swedish tradition.</small></button>
+ <button class="game-card" data-game="memory"><span class="emoji">🧠</span><strong>Memory Match</strong><small>Find all matching pairs.</small></button>
+ <button class="game-card" data-game="riddle"><span class="emoji">🔐</span><strong>Christmas Riddle</strong><small>Solve the mystery clue.</small></button>
+ <button class="game-card" data-game="final"><span class="emoji">🎄</span><strong>Grand Finale</strong><small>Everyone plays together — find the class champion!</small></button>
+</div>
+<section class="panel game-area" id="gameArea"></section>
+<footer>Made with a little Christmas magic by Kaoutar ✨</footer>
+</main>
+<script>
+"use strict";
+const names=["Isabella","Martina B.","Sofiia B.","Simone","Carlotta","Serena","Aya","Teresa","Beatrice","Gianmarco","Emma","Alessio","Sofia","Taycir","Youssef","Matilde","Leonardo","Camilla","Valentina","Maia","Giulia S."];
+const colors=["#b83242","#155b43","#d5a744","#477c65","#a84d53","#e1bd70"];
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const arc=Math.PI*2/names.length;
+let rotation=0,spinning=false,chosen=[],scores={};
+names.forEach(name=>scores[name]=0);
+
+function drawWheel(){
+ const cx=300,cy=300,r=280;
+ ctx.clearRect(0,0,600,600);
+ names.forEach((name,i)=>{
+  const start=rotation+i*arc-Math.PI/2,end=start+arc;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
+  ctx.fillStyle=colors[i%colors.length];ctx.fill();
+  ctx.strokeStyle="#fff7e6";ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);
+  ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillStyle="#ffffff";
+  ctx.font="bold 17px Arial";ctx.fillText(name,r-17,0);ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(cx,cy,45,0,Math.PI*2);ctx.fillStyle="#fff3d4";ctx.fill();
+ ctx.strokeStyle="#d6b15e";ctx.lineWidth=7;ctx.stroke();
+ ctx.fillStyle="#155b43";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.font="bold 19px Arial";ctx.fillText("GO!",cx,cy);
+}
+drawWheel();
+
+function spinOnce(){
+ return new Promise(resolve=>{
+  const index=Math.floor(Math.random()*names.length);
+  const target=((Math.PI*2-(index+0.5)*arc)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const current=((rotation%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  const difference=(target-current+Math.PI*2)%(Math.PI*2);
+  const extraTurns=(5+Math.floor(Math.random()*3))*Math.PI*2;
+  const start=rotation,total=extraTurns+difference,duration=4000,begin=performance.now();
+  function frame(now){
+   const progress=Math.min((now-begin)/duration,1);
+   const ease=1-Math.pow(1-progress,4);
+   rotation=start+total*ease;drawWheel();
+   if(progress<1)requestAnimationFrame(frame);
+   else{rotation=target;drawWheel();resolve(names[index]);}
+  }
+  requestAnimationFrame(frame);
+ });
+}
+
+async function spin(two=false){
+ if(spinning){
+  document.getElementById("selected").textContent="The wheel is still spinning — your turn is coming! ✨";
+  return;
+ }
+ spinning=true;
+ const box=document.getElementById("selected");
+ chosen=[];box.textContent="The wheel is spinning... ✨";
+ try{
+  const first=await spinOnce();chosen.push(first);box.textContent="🎉 "+first+"!";
+  if(two){
+   await new Promise(resolve=>setTimeout(resolve,600));
+   let second=await spinOnce();
+   while(second===first)second=await spinOnce();
+   chosen.push(second);box.textContent="🎉 "+first+" & "+second+"!";
+  }
+ }finally{spinning=false;}
+}
+document.getElementById("spin").addEventListener("click",()=>spin(false));
+document.getElementById("spinTwo").addEventListener("click",()=>spin(true));
+
+function renderScores(){
+ document.getElementById("scores").innerHTML=names.map(name=>
+  `<div class="score"><span>${name}</span><b>${scores[name]} ⭐</b></div>`
+ ).join("");
+}
+renderScores();
+document.getElementById("resetScores").addEventListener("click",()=>{
+ names.forEach(name=>scores[name]=0);renderScores();
+});
+
+function award(points=1){
+ if(chosen.length===0)return;
+ chosen.forEach(player=>{scores[player]+=points;});
+ renderScores();
+}
+
+let activeGame="quiz",questionIndex=0,seconds=30,timer=null,answered=false,currentQuestions=[];
+function stopTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
+function updateTimer(){
+ const bar=document.getElementById("timerBar");
+ if(bar)bar.style.width=(seconds/30*100)+"%";
+}
+function startTimer(){
+ stopTimer();seconds=30;updateTimer();
+ timer=setInterval(()=>{
+  seconds=Math.max(0,seconds-1);updateTimer();
+  if(seconds===0&&!answered){
+   showFeedback(false,"Time is up! ⏰");lockCurrentOptions();
+  }
+ },1000);
+}
+function lockCurrentOptions(){
+ // Buttons are never disabled. The answered flag prevents duplicate answers and points.
+}
+function showFeedback(correct,message,points=1){
+ if(answered)return;
+ answered=true;stopTimer();
+ const feedback=document.getElementById("feedback");
+ if(feedback){feedback.classList.remove("hidden");feedback.textContent=message;}
+ const next=document.getElementById("nextQuestion");
+ if(next)next.classList.remove("hidden");
+ if(correct)award(points);
+}
+
+const quiz=[
+ {q:"Which country celebrates St. Lucia's Day on December 13?",a:["Sweden","Spain","Greece","Italy"],c:0,why:"Sweden celebrates St. Lucia's Day with candlelit processions."},
+ {q:"What is a traditional Swedish Christmas drink called?",a:["Glögg","Limonata","Kakao","Cider"],c:0,why:"Glögg is a warm spiced Christmas drink."},
+ {q:"What is the Swedish word for Christmas?",a:["Jul","Noel","Navidad","Natale"],c:0,why:"In Swedish, Christmas is called Jul."},
+ {q:"Which animal is a traditional Swedish Christmas symbol?",a:["Goat","Penguin","Camel","Tiger"],c:0,why:"The Yule Goat, or Julbock, is a Swedish Christmas symbol."},
+ {q:"What is the famous giant straw goat called?",a:["Gävle Goat","Golden Reindeer","Winter Horse","Lucia Bird"],c:0,why:"The Gävle Goat is a famous giant straw Christmas goat."},
+ {q:"What do many Swedish families traditionally watch on Christmas Eve?",a:["Donald Duck","A football final","A cooking contest","A science show"],c:0,why:"A traditional Christmas Eve TV programme features Donald Duck."},
+ {q:"What is the Swedish name for Santa Claus?",a:["Jultomten","Julbocken","Lucian","Snögubben"],c:0,why:"Jultomten is the Swedish name for Santa Claus."},
+ {q:"What is a common shape for Swedish pepparkakor?",a:["Hearts and stars","Fish and boats","Cars and trains","Flowers only"],c:0,why:"Pepparkakor are often made in festive shapes such as hearts and stars."}
+];
+const gifts=[
+ {q:"I make a cheerful sound. You can hang me on a Christmas tree. What am I?",a:["A bell","A snowman","A candle","A mitten"],c:0,why:"A bell can be hung on a Christmas tree."},
+ {q:"I am hung up and filled with little surprises. What am I?",a:["A stocking","A star","A reindeer","A plate"],c:0,why:"A Christmas stocking is filled with small gifts."},
+ {q:"I shine at the very top of many Christmas trees. What am I?",a:["A star","A scarf","A spoon","A book"],c:0,why:"A star is a classic Christmas tree decoration."},
+ {q:"I am round, colourful and often hang from a Christmas tree branch. What am I?",a:["A bauble","A boot","A sandwich","A key"],c:0,why:"A bauble is a round Christmas tree decoration."},
+ {q:"I am wrapped in paper and tied with a ribbon. What am I?",a:["A present","A candle","A bell","A cookie"],c:0,why:"A present is wrapped and given as a gift."},
+ {q:"I am warm, knitted and keep your hands cosy in winter. What am I?",a:["Mittens","Sunglasses","A fan","Sandals"],c:0,why:"Mittens keep your hands warm in winter."},
+ {q:"I am a sweet biscuit flavoured with warm spices. What am I?",a:["A gingerbread biscuit","A cracker","A doughnut","A pancake"],c:0,why:"Gingerbread biscuits are a popular Christmas treat."},
+ {q:"I am a little Swedish Christmas figure who brings gifts. Who am I?",a:["Jultomten","A snow fox","A sailor","A baker"],c:0,why:"Jultomten is the Swedish Christmas gift-bringer."}
+];
+const emojis=[
+ {q:"👧🏻 + 🕯️ + 🎶 — Which Swedish celebration is this?",a:["Midsummer","St. Lucia's Day","Easter","Walpurgis Night"],c:1,why:"St. Lucia's Day is celebrated on December 13 with songs and candlelight."},
+ {q:"🐐 + 🎄 — Which Swedish Christmas symbol is shown?",a:["The Yule Goat","A polar bear","A snow fox","A reindeer sleigh"],c:0,why:"The Yule Goat, or Julbock, is a traditional Swedish Christmas symbol."},
+ {q:"🔥 + 🍷 + ❄️ — Which warm seasonal drink is this?",a:["Glögg","Lemonade","Iced tea","Milkshake"],c:0,why:"Glögg is a warm spiced drink enjoyed during the Christmas season."},
+ {q:"🍪 + ❤️ + 🎄 — Which Christmas treat might this represent?",a:["Gingerbread","Sushi","Pasta","Popcorn"],c:0,why:"Gingerbread biscuits are a popular Christmas treat."},
+ {q:"🕯️ + 👑 + 👧 — What is the girl with candles associated with?",a:["Lucia","A pirate","A skier","A queen's birthday"],c:0,why:"Lucia processions are a well-known Swedish December tradition."},
+ {q:"🌾 + 🐐 + 🎁 — What material is the famous Gävle Goat made from?",a:["Straw","Glass","Ice","Cotton"],c:0,why:"The famous Gävle Goat is made from straw."},
+ {q:"🎅 + 🎁 + 🇸🇪 — What is Santa called in Swedish?",a:["Jultomten","Julbocken","Lucia","Snöflinga"],c:0,why:"Jultomten is the Swedish name for Santa Claus."},
+ {q:"🍪 + 🌶️ + ❤️ — Which Swedish Christmas biscuit is this?",a:["Pepparkakor","Pancakes","Waffles","Pretzels"],c:0,why:"Pepparkakor are Swedish spiced ginger biscuits."}
+];
+const riddles=[
+ {q:"I am green, I wear decorations and I stand in your living room. What am I?",a:["Christmas tree","Snowman","Gift box","Candle"],c:0,why:"A Christmas tree is decorated and displayed indoors."},
+ {q:"I am made of straw and look like an animal. I am a Swedish Christmas symbol. What am I?",a:["A goat","A polar bear","A fox","A penguin"],c:0,why:"The Yule Goat is a traditional Swedish Christmas symbol."},
+ {q:"I shine in the dark and can be placed in a window during winter. What am I?",a:["A candle","A shoe","A spoon","A ball"],c:0,why:"Candles and lights are important in Swedish winter traditions."},
+ {q:"I am small, sweet, often shaped like a person or a heart, and made with spices. What am I?",a:["Gingerbread","A potato","A lemon","A sandwich"],c:0,why:"Gingerbread is a favourite Christmas treat."},
+ {q:"I come on December 13 with songs, white clothes and lights. What am I?",a:["St. Lucia's Day","Halloween","Midsummer","New Year's Eve"],c:0,why:"St. Lucia's Day is celebrated on December 13."},
+ {q:"I am a warm spiced drink that many people enjoy in Sweden at Christmas. What am I?",a:["Glögg","Iced water","Orange juice","Milk"],c:0,why:"Glögg is a traditional warm Christmas drink."},
+ {q:"I am a bright celebration on December 13, with songs and candlelight. What am I?",a:["St. Lucia's Day","Midsummer","Easter","Halloween"],c:0,why:"St. Lucia's Day is celebrated in Sweden on December 13."},
+ {q:"I am a decoration made from straw and shaped like a goat. What am I?",a:["The Yule Goat","A snowflake","A star","A reindeer bell"],c:0,why:"The Yule Goat is a traditional Swedish Christmas symbol."}
+];
+const finale=[
+ {q:"Which date is St. Lucia's Day celebrated in Sweden?",a:["December 13","December 1","December 24","January 6"],c:0,why:"St. Lucia's Day is celebrated on December 13."},
+ {q:"What is the Swedish word for Christmas?",a:["Jul","Hola","Noel","Feliz"],c:0,why:"The Swedish word for Christmas is Jul."},
+ {q:"What is the Yule Goat called in Swedish?",a:["Julbock","Lucia","Tomte","Snöman"],c:0,why:"Julbock means Yule Goat."},
+ {q:"What is the famous Gävle Goat traditionally made from?",a:["Straw","Plastic","Chocolate","Snow"],c:0,why:"It is a large straw Christmas goat."},
+ {q:"Which drink is served warm with Christmas spices?",a:["Glögg","Lemon soda","Iced coffee","Smoothie"],c:0,why:"Glögg is a warm spiced Christmas drink."},
+ {q:"Which TV character is traditionally watched by many Swedish families on Christmas Eve?",a:["Donald Duck","Mickey Mouse","SpongeBob","Pikachu"],c:0,why:"The Donald Duck Christmas programme is a Swedish Christmas Eve tradition."},
+ {q:"What are Swedish gingerbread biscuits called?",a:["Pepparkakor","Kanelbullar","Semlor","Knäck"],c:0,why:"Pepparkakor are Swedish gingerbread biscuits."},
+ {q:"What is the Swedish word for Santa Claus?",a:["Jultomten","Julbock","Lucia","Vinter"],c:0,why:"Jultomten is the Swedish name for Santa Claus."}
+];
+
+function shuffledCopy(items){
+ const copy=[...items];
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+
+function announceWinner(){
+ const highest=Math.max(...names.map(name=>scores[name]));
+ const winners=names.filter(name=>scores[name]===highest);
+ if(highest===0){
+  return `<div class="feedback" style="text-align:center;margin-top:18px">
+   <div style="font-size:34px;margin-bottom:8px">🎄⭐🎄</div>
+   <h2>NO POINTS YET!</h2>
+   <p class="question">Spin the wheel and play a round to choose the Christmas champion!</p>
+  </div>`;
+ }
+ const winnerText=winners.length===1
+  ? `🏆 ${winners[0]} is the Christmas champion!`
+  : `🏆 It's a tie! ${winners.join(" and ")} are the Christmas champions!`;
+ return `<div class="feedback" style="text-align:center;margin-top:18px">
+  <div style="font-size:34px;margin-bottom:8px">🎉🎄🏆🎄🎉</div>
+  <h2>THE WINNER IS...</h2>
+  <p class="question">${winnerText}</p>
+  <p>Final score: ${highest} ⭐</p>
+  <p class="sub">Congratulations to everyone who played!</p>
+ </div>`;
+}
+
+function renderQuestionGame(title,emoji,bank,points=1){
+ currentQuestions=shuffledCopy(bank).slice(0,8);
+ questionIndex=0;renderQuestion();
+ function renderQuestion(){
+  const area=document.getElementById("gameArea");
+  const q=currentQuestions[questionIndex];answered=false;
+  const mixed=q.a.map((answer,index)=>({answer,correct:index===q.c}));
+  const options=shuffledCopy(mixed);
+  area.innerHTML=`
+   <h2>${emoji} ${title}</h2>
+   <p class="sub">Eight questions are selected for this round. Easy and tricky questions are mixed randomly!</p>
+   <div class="question-count">QUESTION ${questionIndex+1} / 8</div>
+   ${activeGame==="quiz"?'<div class="timerbar"><div id="timerBar"></div></div>':""}
+   <div class="question"></div><div class="options"></div>
+   <div class="feedback hidden" id="feedback"></div>
+   <div class="actions" style="margin-top:15px">
+    <button class="green hidden" id="nextQuestion">${questionIndex===7?"Finish round ✓":"Next question →"}</button>
+   </div>`;
+  area.querySelector(".question").textContent=q.q;
+  const container=area.querySelector(".options");
+  options.forEach(option=>{
+   const button=document.createElement("button");
+   button.className="option";button.textContent=option.answer;
+   button.addEventListener("click",()=>{
+    if(answered)return;
+    button.classList.add(option.correct?"correct":"wrong");
+    if(!option.correct){
+     const correctButton=[...container.children].find((b,i)=>options[i].correct);
+     if(correctButton)correctButton.classList.add("correct");
+    }
+    showFeedback(option.correct,(option.correct?"Correct! ⭐ ":"Good try! ")+q.why,points);
+   });
+   container.appendChild(button);
+  });
+  document.getElementById("nextQuestion").addEventListener("click",()=>{
+   if(!answered)return;
+   if(questionIndex<7){questionIndex++;renderQuestion();}
+   else{
+    stopTimer();
+    const isGrandFinale=activeGame==="final";
+    area.innerHTML=`<h2>🎉 Round complete!</h2><p class="question">You finished all eight questions in ${title}!</p><p class="sub">${isGrandFinale?"The final scores are in!":"Choose another challenge whenever you're ready."}</p><div class="feedback">Great work, Christmas champion! ⭐</div>${isGrandFinale?announceWinner():""}`;
+   }
+  });
+  if(activeGame==="quiz")startTimer();
+ }
+}
+function renderQuiz(){renderQuestionGame("Quickfire Quiz","🎅",quiz,1);}
+function renderGift(){renderQuestionGame("Mystery Gift","🎁",gifts,1);}
+function renderEmoji(){renderQuestionGame("Emoji Decoder","🕯️",emojis,1);}
+function renderRiddle(){renderQuestionGame("Christmas Riddle","🔐",riddles,1);}
+function renderFinal(){renderQuestionGame("Grand Class Finale","🎄",finale,2);}
+
+function renderMemory(){
+ stopTimer();
+ const area=document.getElementById("gameArea");
+ const symbols=["🎄","⭐","🕯️","🎁","🐐","🔔","🍪","🎅"];
+ const deck=shuffledCopy([...symbols,...symbols]);
+ let first=null,matches=0;
+ area.innerHTML=`
+  <h2>🧠 Memory Match</h2>
+  <p class="sub">Find all eight matching pairs. There are 16 cards — take turns with your classmates!</p>
+  <div class="question-count">8 PAIRS TO FIND</div>
+  <div class="memory"></div>
+  <div class="feedback" id="memoryInfo">Pairs found: 0 / 8</div>`;
+ const grid=area.querySelector(".memory");
+ deck.forEach(symbol=>{
+  const button=document.createElement("button");
+  button.type="button";button.textContent="❄️";button.dataset.symbol=symbol;
+  button.setAttribute("aria-label","Hidden card");
+  button.addEventListener("click",()=>{
+   if(button.classList.contains("opened")||button.classList.contains("matched"))return;
+   button.classList.add("opened");button.textContent=symbol;
+   button.setAttribute("aria-label",symbol);
+   if(!first){first=button;return;}
+   const previous=first;
+   if(previous.dataset.symbol===button.dataset.symbol){
+    matches++;previous.classList.add("matched");button.classList.add("matched");first=null;
+    document.getElementById("memoryInfo").textContent=`Pairs found: ${matches} / 8`;
+    if(matches===8){
+     document.getElementById("memoryInfo").textContent="Perfect memory! All eight pairs found! 🎉";
+     award(3);
+    }
+   }else{
+    previous.textContent="❄️";button.textContent="❄️";
+    previous.classList.remove("opened");button.classList.remove("opened");
+    previous.setAttribute("aria-label","Hidden card");button.setAttribute("aria-label","Hidden card");
+    first=null;
+   }
+  });
+  grid.appendChild(button);
+ });
+}
+
+function loadGame(game){
+ activeGame=game;stopTimer();
+ document.querySelectorAll(".game-card").forEach(card=>{
+  card.classList.toggle("active",card.dataset.game===game);
+ });
+ if(game==="quiz")renderQuiz();
+ if(game==="gift")renderGift();
+ if(game==="emoji")renderEmoji();
+ if(game==="memory")renderMemory();
+ if(game==="riddle")renderRiddle();
+ if(game==="final")renderFinal();
+}
+document.querySelectorAll(".game-card").forEach(card=>{
+ card.addEventListener("click",()=>loadGame(card.dataset.game));
+});
+
+let gameClock=540;
+function updateClock(){
+ const minutes=Math.floor(gameClock/60),seconds=gameClock%60;
+ document.getElementById("clock").textContent=String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+updateClock();
+setInterval(()=>{if(gameClock>0){gameClock--;updateClock();}},1000);
+
+const music=document.getElementById("christmasMusic");
+const musicToggle=document.getElementById("musicToggle");
+const musicVolume=document.getElementById("musicVolume");
+const volumeValue=document.getElementById("volumeValue");
+music.volume=1;
+musicVolume.addEventListener("input",()=>{
+ music.volume=Number(musicVolume.value);
+ volumeValue.textContent=Math.round(music.volume*100)+"%";
+});
+musicToggle.addEventListener("click",async()=>{
+ if(music.paused){
+  musicToggle.textContent="Loading music…";
+  try{
+   await music.play();musicToggle.textContent="❚❚ Pause music";
+  }catch(error){
+   musicToggle.textContent="▶ Try again";
+   alert("The music could not load. Check your internet connection and press Play again.");
+  }
+ }else{
+  music.pause();musicToggle.textContent="▶ Play music";
+ }
+});
+music.addEventListener("ended",()=>{musicToggle.textContent="▶ Play music";});
+loadGame("quiz");
+</script>
+</body>
+</html>
